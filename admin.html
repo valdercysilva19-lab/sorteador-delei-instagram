@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gerenciamento | Sorteio do Delei</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 30px 20px;
+      background: #101827;
+      color: #f5f7fb;
+      font-family: Arial, sans-serif;
+    }
+    main {
+      max-width: 850px;
+      margin: 50px auto;
+      padding: 30px;
+      background: #19263a;
+      border: 1px solid #34445e;
+      border-radius: 18px;
+    }
+    h1 { color: #e9bd68; }
+    p { color: #c3ccda; line-height: 1.6; }
+    a {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 13px 20px;
+      border-radius: 9px;
+      background: #e9bd68;
+      color: #182033;
+      font-weight: bold;
+      text-decoration: none;
+    }
+    #status { margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Área de gerenciamento</h1>
+    <p>Bem-vindo ao painel administrativo do Sorteio do Delei.</p>
+    <p>Esta página será utilizada para acompanhar os sorteios e a conexão com o banco de dados.</p>
+    <p id="status">Verificando conexão com o sistema...</p>
+    <a href="/">Voltar ao painel de sorteios</a>
+  </main>
+
+  <script>
+    fetch('/api/sorteios')
+      .then(response => response.json())
+      .then(data => {
+        document.getElementById('status').textContent =
+          data.sucesso
+            ? 'Conexão com o banco de dados estabelecida.'
+            : 'A conexão precisa ser verificada.';
+      })
+      .catch(() => {
+        document.getElementById('status').textContent =
+          'Não foi possível verificar a conexão.';
+      });
+  </script>
+</body>
+</html>
