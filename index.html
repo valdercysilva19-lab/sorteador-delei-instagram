@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="pt-BR">
 <head>
@@ -7,72 +8,157 @@
 <title>Sorteio do Delei</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
-:root{--bg:#0b1220;--panel:#121d2e;--panel2:#17243a;--line:#293951;--text:#f5f7fb;--muted:#9aa9bd;--gold:#e9bd68;--gold2:#f6d99d;--green:#4fd1a1;--red:#ff7d83;--shadow:0 20px 60px #0004}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 78% -10%,#26334a 0,transparent 38%),var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
+:root{--bg:#0b1220;--panel:#121d2e;--panel2:#17243a;--line:#293951;--text:#f5f7fb;--muted:#9aa9bd;--gold:#e9bd68;--gold2:#f6d99d;--green:#4fd1a1;--red:#ff7d83}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 78% -10%,#26334a 0,transparent 38%),var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
 button,input,textarea{font:inherit}button{cursor:pointer}
-.topbar{height:76px;border-bottom:1px solid #ffffff12;display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100% - 1240px)/2));background:#0b1220d9;backdrop-filter:blur(16px);position:sticky;top:0;z-index:5}
-.brand{display:flex;align-items:center;gap:13px}.brandmark{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#f6d99d,#c58c37);color:#172033;display:grid;place-items:center;font:800 23px Manrope;box-shadow:0 7px 20px #e9bd6833}.brandname{font:800 16px Manrope;letter-spacing:.3px}.brandtag{font-size:11px;color:var(--muted);margin-top:2px}.topright{display:flex;align-items:center;gap:10px}.status{border:1px solid #3b4c64;background:#152238;border-radius:30px;padding:7px 11px;color:#c9d4e2;font-size:11px}.status i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-right:6px}
-.wrap{max-width:1240px;margin:auto;padding:34px 22px 60px}.hero{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:27px}.eyebrow{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}.hero h1{font:800 clamp(29px,4vw,42px) Manrope;margin:7px 0 7px;letter-spacing:-1.3px}.hero p{color:var(--muted);margin:0;max-width:620px;font-size:14px}.hero-chip{border:1px solid #715a31;background:linear-gradient(135deg,#332b1d,#1d2430);padding:11px 15px;border-radius:13px;color:var(--gold2);font-size:12px;white-space:nowrap}
-.grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(340px,.88fr);gap:18px;align-items:start}.column{display:grid;gap:18px}.card{background:linear-gradient(160deg,#17243a,#111b2b);border:1px solid var(--line);border-radius:19px;padding:22px;box-shadow:var(--shadow)}.cardhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.heading{display:flex;align-items:center;gap:11px}.step{width:31px;height:31px;border-radius:10px;background:#2a3445;color:var(--gold);display:grid;place-items:center;font:800 13px Manrope}.card h2{font:800 16px Manrope;margin:0}.smallnote{font-size:11px;color:var(--muted)}
-label{display:block;color:#d7dfeb;font-size:12px;font-weight:700;margin:14px 0 7px}.field{width:100%;background:#0c1626;border:1px solid #31435d;color:var(--text);padding:12px 13px;border-radius:11px;outline:none;transition:.2s}.field:focus{border-color:var(--gold);box-shadow:0 0 0 3px #e9bd6819}.field::placeholder{color:#697b94}textarea.field{min-height:148px;resize:vertical;line-height:1.55}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hint{font-size:11px;color:#8798ae;margin-top:7px;line-height:1.5}
-.btnrow{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}.btn{border:1px solid transparent;border-radius:11px;padding:11px 14px;font-size:12px;font-weight:800;transition:.18s}.btn:hover{transform:translateY(-1px);filter:brightness(1.08)}.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}.gold{background:linear-gradient(135deg,#f2d28f,#d6a34c);color:#182033;box-shadow:0 7px 18px #d6a34c25}.dark{background:#26364e;border-color:#3b4d68;color:#e7edf6}.ghost{background:transparent;border-color:#3b4d68;color:#c8d3e2}.danger{background:#3a252e;border-color:#69404b;color:#ffb5b8}
-.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:17px 0}.metric{border:1px solid #293a52;background:#0d1727;border-radius:13px;padding:12px}.metric strong{font:800 23px Manrope;color:var(--gold2);display:block}.metric span{font-size:9px;letter-spacing:.8px;color:#91a1b6;font-weight:800}
-.list{border:1px solid #293a52;border-radius:12px;overflow:auto;max-height:225px;background:#0d1727}.person{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid #223148;font-size:12px}.person:last-child{border:0}.person small{color:#94a4b9}.empty{padding:20px;text-align:center;color:#8292a8;font-size:12px}
-.drawcard{position:relative;overflow:hidden}.drawcard:before{content:"";position:absolute;width:230px;height:230px;border-radius:50%;background:#d7a64b0d;right:-110px;top:-120px}.drawpanel{position:relative;border:1px solid #6c5734;border-radius:16px;background:radial-gradient(ellipse at 50% 0%,#57432670,transparent 62%),#101a2a;padding:22px 17px;text-align:center;min-height:198px;display:flex;flex-direction:column;justify-content:center;align-items:center}.trophy{font-size:27px;margin-bottom:7px}.drawlabel{font-size:10px;letter-spacing:2px;color:var(--gold);font-weight:800}.winner{font:800 clamp(23px,3vw,31px) Manrope;overflow-wrap:anywhere;margin:10px 0 5px}.winnerdesc{color:#aab7c9;font-size:11px}.drawbtn{width:100%;padding:15px;font-size:13px;margin-top:14px}.drawactions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.drawactions .btn{margin-top:9px}
-.notice{border:1px solid #354b67;background:#14243a;border-radius:12px;padding:13px;color:#aebed1;font-size:11px;line-height:1.55;margin-top:16px}.notice b{color:var(--gold2)}
-.history{margin-top:17px}.historyrow{padding:11px 0;border-bottom:1px solid #293951;font-size:12px}.historyrow strong{color:var(--gold2)}.historyrow small{display:block;color:#8fa0b6;margin-top:3px}
-.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:#e9bd68;color:#142033;padding:11px 16px;border-radius:12px;font-size:12px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;z-index:10;box-shadow:var(--shadow)}.toast.show{opacity:1;transform:translate(-50%,0)}
+.topbar{height:76px;border-bottom:1px solid #ffffff12;display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100% - 1240px)/2));background:#0b1220d9;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:13px}
+.brandmark{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#f6d99d,#c58c37);color:#172033;display:grid;place-items:center;font:800 23px Manrope}
+.brandname{font:800 16px Manrope}.brandtag{font-size:11px;color:var(--muted);margin-top:2px}
+.status{border:1px solid #3b4c64;background:#152238;border-radius:30px;padding:9px 12px;color:#c9d4e2;font-size:11px;text-decoration:none}
+.wrap{max-width:1240px;margin:auto;padding:34px 22px 60px}
+.hero{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:27px}
+.eyebrow{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+.hero h1{font:800 clamp(29px,4vw,42px) Manrope;margin:7px 0}
+.hero p{color:var(--muted);margin:0;max-width:620px;font-size:14px}
+.hero-chip{border:1px solid #715a31;background:#332b1d;padding:11px 15px;border-radius:13px;color:var(--gold2);font-size:12px}
+.grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(340px,.88fr);gap:18px;align-items:start}
+.column{display:grid;gap:18px}
+.card{background:linear-gradient(160deg,#17243a,#111b2b);border:1px solid var(--line);border-radius:19px;padding:22px}
+.cardhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.heading{display:flex;align-items:center;gap:11px}
+.step{width:31px;height:31px;border-radius:10px;background:#2a3445;color:var(--gold);display:grid;place-items:center;font-weight:800}
+.card h2{font:800 16px Manrope;margin:0}
+.smallnote{font-size:11px;color:var(--muted)}
+label{display:block;color:#d7dfeb;font-size:12px;font-weight:700;margin:14px 0 7px}
+.field{width:100%;background:#0c1626;border:1px solid #31435d;color:var(--text);padding:12px 13px;border-radius:11px;outline:none}
+.field:focus{border-color:var(--gold)}
+.field::placeholder{color:#697b94}
+textarea.field{min-height:148px;resize:vertical;line-height:1.55}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hint{font-size:11px;color:#8798ae;margin-top:7px;line-height:1.5}
+.btnrow{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.btn{border:1px solid transparent;border-radius:11px;padding:11px 14px;font-size:12px;font-weight:800}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.gold{background:linear-gradient(135deg,#f2d28f,#d6a34c);color:#182033}
+.dark{background:#26364e;border-color:#3b4d68;color:#e7edf6}
+.ghost{background:transparent;border-color:#3b4d68;color:#c8d3e2}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:17px 0}
+.metric{border:1px solid #293a52;background:#0d1727;border-radius:13px;padding:12px}
+.metric strong{font:800 23px Manrope;color:var(--gold2);display:block}
+.metric span{font-size:9px;color:#91a1b6;font-weight:800}
+.list{border:1px solid #293a52;border-radius:12px;overflow:auto;max-height:225px;background:#0d1727}
+.person{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid #223148;font-size:12px}
+.person small{color:#94a4b9}
+.empty{padding:20px;text-align:center;color:#8292a8;font-size:12px}
+.drawpanel{border:1px solid #6c5734;border-radius:16px;background:#101a2a;padding:22px 17px;text-align:center;min-height:198px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.trophy{font-size:27px;margin-bottom:7px}
+.drawlabel{font-size:10px;letter-spacing:2px;color:var(--gold);font-weight:800}
+.winner{font:800 clamp(23px,3vw,31px) Manrope;overflow-wrap:anywhere;margin:10px 0 5px}
+.winnerdesc{color:#aab7c9;font-size:11px}
+.drawbtn{width:100%;padding:15px;font-size:13px;margin-top:14px}
+.drawactions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.drawactions .btn{margin-top:9px}
+.notice{border:1px solid #354b67;background:#14243a;border-radius:12px;padding:13px;color:#aebed1;font-size:11px;line-height:1.55;margin-top:16px}
+.notice b{color:var(--gold2)}
+.historyrow{padding:11px 0;border-bottom:1px solid #293951;font-size:12px}
+.historyrow strong{color:var(--gold2)}
+.historyrow small{display:block;color:#8fa0b6;margin-top:3px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:#e9bd68;color:#142033;padding:11px 16px;border-radius:12px;font-size:12px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;z-index:10}
+.toast.show{opacity:1;transform:translate(-50%,0)}
 footer{text-align:center;color:#667992;font-size:10px;padding-top:30px}
 @media(max-width:900px){.grid{grid-template-columns:1fr}.hero{align-items:start;flex-direction:column}.hero-chip{display:none}}
-@media(max-width:540px){.wrap{padding:25px 13px 40px}.topbar{padding:0 14px;height:68px}.card{padding:16px;border-radius:15px}.two{grid-template-columns:1fr}.metrics{gap:6px}.metric{padding:10px}.metric strong{font-size:20px}.status{display:none}.brandname{font-size:14px}}
+@media(max-width:540px){.wrap{padding:25px 13px 40px}.topbar{padding:0 14px;height:68px}.card{padding:16px}.two{grid-template-columns:1fr}.status{display:none}}
 </style>
 </head>
 <body>
 <header class="topbar">
- <div class="brand"><div class="brandmark">D</div><div><div class="brandname">SORTEIO DO DELEI</div><div class="brandtag">Sorteios com organização e transparência</div></div></div>
-<div class="topright"><a class="status" href="admin.html" style="text-decoration:none;color:inherit"><i></i>Área de gerenciamento</a></div></header>
+ <div class="brand">
+  <div class="brandmark">D</div>
+  <div><div class="brandname">SORTEIO DO DELEI</div><div class="brandtag">Sorteios com organização e transparência</div></div>
+ </div>
+ <a class="status" href="admin.html">● Área de gerenciamento</a>
+</header>
+
 <main class="wrap">
- <section class="hero"><div><div class="eyebrow">Painel de sorteios</div><h1>Seu sorteio começa aqui.</h1><p>Prepare a campanha, organize os participantes e escolha o ganhador de forma simples e transparente.</p></div><div class="hero-chip">✦ &nbsp; SORTEIO DO DELEI</div></section>
+ <section class="hero">
+  <div>
+   <div class="eyebrow">Painel de sorteios</div>
+   <h1>Seu sorteio começa aqui.</h1>
+   <p>Prepare a campanha, organize os participantes e escolha o ganhador de forma simples e transparente.</p>
+  </div>
+  <div class="hero-chip">✦ SORTEIO DO DELEI</div>
+ </section>
+
  <div class="grid">
   <div class="column">
    <section class="card">
     <div class="cardhead"><div class="heading"><span class="step">01</span><h2>Detalhes do sorteio</h2></div><span class="smallnote">Informações da campanha</span></div>
-    <label for="prize">Nome do prêmio</label><input class="field" id="prize" placeholder="Ex.: Uma cesta especial, bicicleta, celular...">
-    <div class="two"><div><label for="post">Link da publicação</label><input class="field" id="post" placeholder="Link do Instagram (opcional)"></div><div><label for="date">Data do sorteio</label><input class="field" id="date" type="date"></div></div>
-    <label for="rules">Regras ou observações</label><input class="field" id="rules" placeholder="Ex.: seguir o perfil e marcar dois amigos">
+    <label for="prize">Nome do prêmio</label>
+    <input class="field" id="prize" placeholder="Ex.: Uma cesta especial, bicicleta, celular...">
+    <div class="two">
+     <div><label for="post">Link da publicação</label><input class="field" id="post" placeholder="Link do Instagram (opcional)"></div>
+     <div><label for="date">Data do sorteio</label><input class="field" id="date" type="date"></div>
+    </div>
+    <label for="rules">Regras ou observações</label>
+    <input class="field" id="rules" placeholder="Ex.: seguir o perfil e marcar dois amigos">
    </section>
+
    <section class="card">
     <div class="cardhead"><div class="heading"><span class="step">02</span><h2>Lista de participantes</h2></div><span class="smallnote">Importe ou cole os nomes</span></div>
     <label for="names">Usuários do Instagram ou nomes — um por linha</label>
     <textarea class="field" id="names" placeholder="@pessoa1&#10;@pessoa2&#10;Nome Sobrenome"></textarea>
-    <div class="hint">Cada linha corresponde a uma participação. Se a mesma pessoa aparecer mais de uma vez, terá mais entradas no sorteio. Confira a lista antes de realizar o sorteio.</div>
-    <div class="btnrow"><button class="btn dark" id="fileBtn">↑ Importar arquivo</button><input id="fileInput" type="file" accept=".txt,.csv,text/plain,text/csv" hidden><button class="btn ghost" id="clearBtn">Limpar lista</button><button class="btn ghost" id="refreshBtn">Atualizar contagem</button></div>
-    <div class="metrics"><div class="metric"><strong id="total">0</strong><span>PARTICIPAÇÕES</span></div><div class="metric"><strong id="unique">0</strong><span>PESSOAS ÚNICAS</span></div><div class="metric"><strong id="lines">0</strong><span>ENTRADAS VÁLIDAS</span></div></div>
+    <div class="hint">Cada linha corresponde a uma participação. Se a mesma pessoa aparecer mais de uma vez, terá mais entradas no sorteio.</div>
+    <div class="btnrow">
+     <button class="btn dark" id="fileBtn">↑ Importar arquivo</button>
+     <input id="fileInput" type="file" accept=".txt,.csv,text/plain,text/csv" hidden>
+     <button class="btn ghost" id="clearBtn">Limpar lista</button>
+     <button class="btn ghost" id="refreshBtn">Atualizar contagem</button>
+    </div>
+    <div class="metrics">
+     <div class="metric"><strong id="total">0</strong><span>PARTICIPAÇÕES</span></div>
+     <div class="metric"><strong id="unique">0</strong><span>PESSOAS ÚNICAS</span></div>
+     <div class="metric"><strong id="lines">0</strong><span>ENTRADAS VÁLIDAS</span></div>
+    </div>
     <div class="list" id="preview"><div class="empty">Adicione participantes para visualizar a lista.</div></div>
    </section>
   </div>
+
   <div class="column">
-   <section class="card drawcard">
+   <section class="card">
     <div class="cardhead"><div class="heading"><span class="step">03</span><h2>Realizar o sorteio</h2></div></div>
-    <div class="drawpanel"><div class="trophy">🏆</div><div class="drawlabel">RESULTADO OFICIAL</div><div class="winner" id="winner">Aguardando sorteio</div><div class="winnerdesc" id="winnerMeta">O ganhador será exibido aqui.</div></div>
-    <button class="btn gold drawbtn" id="drawBtn" disabled>✦ &nbsp; SORTEAR GANHADOR</button>
-    <div class="drawactions"><button class="btn dark" id="copyBtn" disabled>Copiar resultado</button><button class="btn ghost" id="againBtn" disabled>Sortear novamente</button></div>
-    <div class="notice"><b>Transparência:</b> o sorteio considera todas as entradas válidas que estão na lista acima. Confira as regras e os participantes antes de sortear.</div>
+    <div class="drawpanel">
+     <div class="trophy">🏆</div>
+     <div class="drawlabel">RESULTADO OFICIAL</div>
+     <div class="winner" id="winner">Aguardando sorteio</div>
+     <div class="winnerdesc" id="winnerMeta">O ganhador será exibido aqui.</div>
+    </div>
+    <button class="btn gold drawbtn" id="drawBtn" disabled>✦ SORTEAR GANHADOR</button>
+    <div class="drawactions">
+     <button class="btn dark" id="copyBtn" disabled>Copiar resultado</button>
+     <button class="btn ghost" id="againBtn" disabled>Sortear novamente</button>
+    </div>
+    <div class="notice"><b>Transparência:</b> o sorteio considera todas as entradas válidas que estão na lista. Confira as regras e os participantes antes de sortear.</div>
    </section>
+
    <section class="card">
     <div class="cardhead"><div class="heading"><span class="step">04</span><h2>Histórico e relatórios</h2></div></div>
-    <div id="historyList" class="empty">Nenhum sorteio realizado nesta sessão.</div>
-    <div class="btnrow"><button class="btn dark" id="exportBtn">↓ Exportar participantes CSV</button><button class="btn ghost" id="historyBtn">↓ Baixar histórico</button></div>
-    <div class="notice"><b>Instagram:</b> esta versão organiza listas inseridas ou importadas. A leitura automática de comentários e outras ações exige integração com a API oficial da Meta, permissões aprovadas e um backend seguro. Não informe sua senha do Instagram neste aplicativo.</div>
+    <div id="historyList" class="empty">Carregando histórico...</div>
+    <div class="btnrow">
+     <button class="btn dark" id="exportBtn">↓ Exportar participantes CSV</button>
+     <button class="btn ghost" id="historyBtn">↓ Baixar histórico</button>
+    </div>
+    <div class="notice"><b>Instagram:</b> a leitura automática de comentários depende da API oficial da Meta, permissões aprovadas e integração própria. Nunca informe sua senha do Instagram neste aplicativo.</div>
    </section>
   </div>
  </div>
  <footer>SORTEIO DO DELEI · Ferramenta de gerenciamento de sorteios</footer>
 </main>
 <div class="toast" id="toast" role="status"></div>
+
 <script>
 const $ = id => document.getElementById(id);
-
 let names = [];
 let history = [];
 let last = null;
@@ -80,37 +166,33 @@ let last = null;
 function toast(msg) {
   $('toast').textContent = msg;
   $('toast').classList.add('show');
-  setTimeout(() => $('toast').classList.remove('show'), 2400);
+  setTimeout(() => $('toast').classList.remove('show'), 2600);
 }
 
 function safe(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;',
-    '"': '&quot;', "'": '&#39;'
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
   }[c]));
 }
 
 function readNames() {
-  return $('names').value.split(/\r?\n/)
-    .map(v => v.trim()).filter(Boolean);
+  return $('names').value.split(/\r?\n/).map(v => v.trim()).filter(Boolean);
 }
 
 function update() {
   names = readNames();
-  const m = new Map();
-
-  names.forEach(n => m.set(n, (m.get(n) || 0) + 1));
-
+  const unique = new Map();
+  names.forEach(n => unique.set(n, (unique.get(n) || 0) + 1));
   $('total').textContent = names.length;
-  $('unique').textContent = m.size;
+  $('unique').textContent = unique.size;
   $('lines').textContent = names.length;
-  $('drawBtn').disabled = !names.length;
+  $('drawBtn').disabled = names.length === 0;
 
-  $('preview').innerHTML = m.size
-    ? [...m].slice(0, 120).map(([n, c]) =>
+  $('preview').innerHTML = unique.size
+    ? [...unique].slice(0,120).map(([n,c]) =>
         `<div class="person"><span>${safe(n)}</span><small>${c} ${c === 1 ? 'entrada' : 'entradas'}</small></div>`
       ).join('') +
-      (m.size > 120 ? `<div class="empty">Mais ${m.size - 120} nomes na lista.</div>` : '')
+      (unique.size > 120 ? `<div class="empty">Mais ${unique.size - 120} nomes na lista.</div>` : '')
     : '<div class="empty">Adicione participantes para visualizar a lista.</div>';
 }
 
@@ -119,37 +201,33 @@ function randomIndex(max) {
   const range = 4294967296;
   const limit = range - range % max;
   let n;
-
   do {
     crypto.getRandomValues(a);
     n = a[0];
   } while (n >= limit);
-
   return n % max;
 }
 
 async function api(acao, dados = {}) {
   const resposta = await fetch('/api/sorteios', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ acao, ...dados })
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({acao, ...dados})
   });
 
   const resultado = await resposta.json();
-
   if (!resposta.ok || !resultado.sucesso) {
     throw new Error(resultado.mensagem || 'Erro ao acessar o banco de dados.');
   }
-
   return resultado;
 }
 
 async function draw() {
   update();
-
   if (!names.length) return;
 
   $('drawBtn').disabled = true;
+  $('againBtn').disabled = true;
   toast('Salvando sorteio no banco de dados...');
 
   try {
@@ -174,7 +252,6 @@ async function draw() {
     });
 
     const participantes = salvo.participantes;
-
     if (!participantes || !participantes.length) {
       throw new Error('Nenhum participante foi salvo.');
     }
@@ -190,37 +267,32 @@ async function draw() {
       name: '@' + ganhador.instagram_username,
       prize: premio,
       when: new Date().toLocaleString('pt-BR'),
-      count: participantes.length,
-      post: $('post').value.trim()
+      count: participantes.length
     };
 
     $('winner').textContent = last.name;
-    $('winnerMeta').textContent =
-      last.prize + ' · ' + last.count + ' participações consideradas';
-
+    $('winnerMeta').textContent = last.prize + ' · ' + last.count + ' participações consideradas';
     $('copyBtn').disabled = false;
     $('againBtn').disabled = false;
 
     history.unshift(last);
     renderHistory();
     toast('Sorteio salvo com sucesso!');
-
   } catch (erro) {
     console.error(erro);
     toast(erro.message || 'Não foi possível concluir o sorteio.');
   } finally {
-    $('drawBtn').disabled = !readNames().length;
+    $('drawBtn').disabled = readNames().length === 0;
   }
 }
 
 function renderHistory() {
   $('historyList').innerHTML = history.length
-    ? history.map((h, i) =>
-        `<div class="historyrow">
-          <strong>${i + 1}. ${safe(h.name)}</strong> — ${safe(h.prize)}
-          <small>${safe(h.when)} · ${h.count} participações</small>
-        </div>`
-      ).join('')
+    ? history.map((h,i) => `
+      <div class="historyrow">
+       <strong>${i+1}. ${safe(h.name)}</strong> — ${safe(h.prize)}
+       <small>${safe(h.when)} · ${h.count} participações</small>
+      </div>`).join('')
     : '<div class="empty">Nenhum sorteio realizado nesta sessão.</div>';
 }
 
@@ -230,30 +302,29 @@ async function loadSaved() {
     const dados = await resposta.json();
 
     if (!resposta.ok || !dados.sucesso) {
-      throw new Error('Não foi possível consultar os sorteios salvos.');
+      throw new Error(dados.mensagem || 'Falha ao consultar o histórico.');
     }
 
-    if (dados.sorteios.length) {
-      $('historyList').innerHTML = dados.sorteios.map((s, i) =>
-        `<div class="historyrow">
-          <strong>${i + 1}. ${safe(s.premio)}</strong>
-          <small>${safe(s.status)} · ${new Date(s.created_at).toLocaleString('pt-BR')}</small>
-        </div>`
-      ).join('');
-    }
+    $('historyList').innerHTML = dados.sorteios.length
+      ? dados.sorteios.map((s,i) => `
+        <div class="historyrow">
+         <strong>${i+1}. ${safe(s.premio)}</strong>
+         <small>${safe(s.status)} · ${new Date(s.created_at).toLocaleString('pt-BR')}</small>
+        </div>`).join('')
+      : '<div class="empty">Nenhum sorteio salvo ainda.</div>';
   } catch (erro) {
     console.error(erro);
-    toast('Não foi possível carregar o histórico salvo.');
+    $('historyList').innerHTML = '<div class="empty">Não foi possível carregar o histórico. Verifique a conexão.</div>';
   }
 }
 
 function download(name, body, type) {
-  const u = URL.createObjectURL(new Blob([body], { type }));
+  const u = URL.createObjectURL(new Blob([body], {type}));
   const a = document.createElement('a');
   a.href = u;
   a.download = name;
   a.click();
-  URL.revokeObjectURL(u);
+  setTimeout(() => URL.revokeObjectURL(u), 1000);
 }
 
 $('names').addEventListener('input', update);
@@ -274,12 +345,10 @@ $('fileBtn').onclick = () => $('fileInput').click();
 $('fileInput').onchange = async e => {
   const f = e.target.files[0];
   if (!f) return;
-
   const t = await f.text();
   $('names').value =
     ($('names').value.trim() ? $('names').value.trim() + '\n' : '') +
     t.split(/\r?\n/).map(x => x.trim()).filter(Boolean).join('\n');
-
   update();
   e.target.value = '';
   toast('Arquivo importado.');
@@ -287,43 +356,39 @@ $('fileInput').onchange = async e => {
 
 $('copyBtn').onclick = async () => {
   if (!last) return;
-
   const t = `SORTEIO DO DELEI
 Prêmio: ${last.prize}
 Ganhador: ${last.name}
 Data: ${last.when}
 Participações: ${last.count}`;
-
   try {
     await navigator.clipboard.writeText(t);
     toast('Resultado copiado!');
   } catch {
-    toast(t);
+    toast('Não foi possível copiar automaticamente.');
   }
 };
 
-$('exportBtn').onclick = () =>
-  download(
-    'participantes-sorteio-do-delei.csv',
-    '\ufeffparticipante\r\n' +
-      readNames().map(x => '"' + x.replace(/"/g, '""') + '"').join('\r\n'),
-    'text/csv;charset=utf-8'
-  );
+$('exportBtn').onclick = () => download(
+  'participantes-sorteio-do-delei.csv',
+  '\ufeffparticipante\r\n' +
+  readNames().map(x => '"' + x.replace(/"/g,'""') + '"').join('\r\n'),
+  'text/csv;charset=utf-8'
+);
 
-$('historyBtn').onclick = () =>
-  download(
-    'historico-sorteio-do-delei.txt',
-    history.length
-      ? history.map((h, i) =>
-          `${i + 1}. ${h.name}\nPrêmio: ${h.prize}\nData: ${h.when}\nParticipações: ${h.count}`
-        ).join('\n\n')
-      : 'Nenhum sorteio realizado nesta sessão.',
-    'text/plain;charset=utf-8'
-  );
+$('historyBtn').onclick = () => download(
+  'historico-sorteio-do-delei.txt',
+  history.length
+    ? history.map((h,i) =>
+        `${i+1}. ${h.name}\nPrêmio: ${h.prize}\nData: ${h.when}\nParticipações: ${h.count}`
+      ).join('\n\n')
+    : 'Nenhum sorteio realizado nesta sessão.',
+  'text/plain;charset=utf-8'
+);
 
-$('date').value = new Date().toISOString().slice(0, 10);
-
+$('date').value = new Date().toISOString().slice(0,10);
 update();
 loadSaved();
-
-</body></html>
+</script>
+</body>
+</html>
