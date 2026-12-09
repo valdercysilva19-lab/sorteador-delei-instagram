@@ -118,6 +118,9 @@ let history = [];
 let last = null;
 let sorteioAtual = null;
 let participantesSalvos = [];
+let sorteiosBanco = [];
+let participantesBanco = [];
+let resultadosBanco = [];
 
 function toast(msg) {
   $('toast').textContent = msg;
@@ -149,8 +152,8 @@ function update() {
   $('lines').textContent = names.length;
 
   $('preview').innerHTML = counts.size
-    ? [...counts].slice(0, 120).map(([name, count]) =>
-        `<div class="person"><span>@${safe(name)}</span><small>${count} ${count === 1 ? 'entrada' : 'entradas'}</small></div>`
+    ? [...counts].slice(0, 120).map(([name, count], index) =>
+        `<div class="person"><span>${index + 1}. @${safe(name)}</span><small>${count} ${count === 1 ? 'entrada' : 'entradas'}</small></div>`
       ).join('') + (counts.size > 120 ? `<div class="empty">Mais ${counts.size - 120} nomes na lista.</div>` : '')
     : '<div class="empty">Adicione participantes para visualizar a lista.</div>';
 
@@ -165,47 +168,107 @@ async function apiPost(body) {
   });
 
   const data = await response.json().catch(() => ({}));
-
   if (!response.ok || !data.sucesso) {
     throw new Error(data.mensagem || 'Não foi possível concluir a operação.');
   }
-
   return data;
 }
 
 async function carregarHistorico() {
   try {
-    const response = await fetch('/api/sorteios');
+    $('historyList').innerHTML = '<div class="empty">Carregando histórico...</div>';
+    const response = await fetch('/api/sorteios', { cache: 'no-store' });
     const data = await response.json();
 
     if (!response.ok || !data.sucesso) {
       throw new Error(data.mensagem || 'Erro ao consultar o histórico.');
     }
 
-    history = (data.resultados || []).map(result => {
-      const sorteio = (data.sorteios || []).find(s => s.id === result.sorteio_id);
-      const participante = (data.participantes || []).find(p => p.id === result.participante_id);
+    sorteiosBanco = data.sorteios || [];
+    participantesBanco = data.participantes || [];
+    resultadosBanco = data.resultados || [];
 
-      return {
-        name: participante ? '@' + participante.instagram_username : 'Participante',
-        prize: sorteio ? sorteio.premio : 'Prêmio não informado',
-        when: result.created_at ? new Date(result.created_at).toLocaleString('pt-BR') : '',
-        count: (data.participantes || []).filter(p => p.sorteio_id === result.sorteio_id).length
-      };
-    });
+    history = [...sorteiosBanco]
+      .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0))
+      .map(sorteio => {
+        const participantes = participantesBanco.filter(p => p.sorteio_id === sorteio.id);
+        const resultados = resultadosBanco
+          .filter(r => r.sorteio_id === sorteio.id)
+          .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+        const resultado = resultados[0];
+        const participante = resultado
+          ? participantesBanco.find(p => p.id === resultado.participante_id)
+          : null;
+
+        return {
+          id: sorteio.id,
+          prize: sorteio.premio || 'Prêmio não informado',
+          when: sorteio.created_at ? new Date(sorteio.created_at).toLocaleString('pt-BR') : '',
+          count: participantes.length,
+          status: sorteio.status || 'rascunho',
+          winner: participante ? '@' + participante.instagram_username : null
+        };
+      });
 
     renderHistory();
   } catch (error) {
-    $('historyList').innerHTML = '<div class="empty">Não foi possível carregar o histórico.</div>';
+    $('historyList').innerHTML = '<div class="empty">Não foi possível carregar o histórico. ' + safe(error.message) + '</div>';
   }
 }
 
 function renderHistory() {
   $('historyList').innerHTML = history.length
-    ? history.map((item, index) =>
-        `<div class="historyrow"><strong>${index + 1}. ${safe(item.name)}</strong> — ${safe(item.prize)}<small>${safe(item.when)} · ${item.count} participações</small></div>`
-      ).join('')
+    ? history.map((item, index) => `
+        <div class="historyrow">
+          <strong>${index + 1}. ${safe(item.prize)}</strong>
+          <small>${safe(item.when)} · ${item.count} participações · ${safe(item.status)}</small>
+          ${item.winner ? `<small>Ganhador: <strong>${safe(item.winner)}</strong></small>` : '<small>Aguardando sorteio do ganhador</small>'}
+          <button class="btn ghost" style="margin-top:8px;padding:7px 10px" data-open-draw="${safe(item.id)}">Abrir este sorteio</button>
+        </div>
+      `).join('')
     : '<div class="empty">Nenhum sorteio salvo ainda.</div>';
+}
+
+function abrirSorteioSalvo(id) {
+  const sorteio = sorteiosBanco.find(item => item.id === id);
+  if (!sorteio) {
+    toast('Não foi possível localizar esse sorteio.');
+    return;
+  }
+
+  sorteioAtual = sorteio;
+  participantesSalvos = participantesBanco.filter(p => p.sorteio_id === id);
+  $('prize').value = sorteio.premio || '';
+  $('post').value = sorteio.publicacao_url || '';
+  $('rules').value = sorteio.regras || '';
+  $('date').value = sorteio.data_sorteio ? new Date(sorteio.data_sorteio).toISOString().slice(0, 10) : '';
+  $('names').value = participantesSalvos.map(p => '@' + p.instagram_username).join('\n');
+
+  const resultado = resultadosBanco
+    .filter(r => r.sorteio_id === id)
+    .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0))[0];
+  const ganhador = resultado
+    ? participantesBanco.find(p => p.id === resultado.participante_id)
+    : null;
+
+  last = ganhador ? {
+    name: '@' + ganhador.instagram_username,
+    prize: sorteio.premio,
+    when: resultado.created_at ? new Date(resultado.created_at).toLocaleString('pt-BR') : '',
+    count: participantesSalvos.length
+  } : null;
+
+  $('winner').textContent = last ? last.name : 'Aguardando sorteio';
+  $('winnerMeta').textContent = last
+    ? `${last.prize} · ${last.count} participações consideradas`
+    : 'Este sorteio ainda não tem ganhador registrado.';
+  $('copyBtn').disabled = !last;
+  $('againBtn').disabled = !participantesSalvos.length;
+  $('saveStatus').textContent = `Sorteio carregado do banco de dados: ${participantesSalvos.length} participações.`;
+  $('saveBtn').disabled = true;
+  update();
+  toast('Sorteio e participantes carregados!');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 async function salvarSorteio() {
@@ -217,7 +280,6 @@ async function salvarSorteio() {
     $('prize').focus();
     return;
   }
-
   if (!lista.length) {
     toast('Adicione pelo menos um participante.');
     $('names').focus();
@@ -237,7 +299,6 @@ async function salvarSorteio() {
     });
 
     sorteioAtual = criado.sorteio;
-
     const registros = lista.map(name => ({
       instagram_username: name.replace(/^@/, '').trim()
     }));
@@ -249,21 +310,19 @@ async function salvarSorteio() {
     });
 
     participantesSalvos = salvos.participantes || [];
-
     if (!participantesSalvos.length) {
       throw new Error('O sorteio foi criado, mas nenhum participante foi retornado pelo banco.');
     }
 
     $('saveStatus').textContent =
       `Sorteio salvo! ${participantesSalvos.length} participações registradas no banco de dados.`;
-
     $('drawBtn').disabled = false;
+    $('saveBtn').disabled = false;
     toast('Sorteio e participantes salvos!');
     await carregarHistorico();
   } catch (error) {
     $('saveStatus').textContent = 'Não foi possível concluir o salvamento: ' + error.message;
     toast(error.message);
-  } finally {
     $('saveBtn').disabled = false;
   }
 }
@@ -273,18 +332,16 @@ function randomIndex(max) {
   const range = 4294967296;
   const limit = range - range % max;
   let number;
-
   do {
     crypto.getRandomValues(array);
     number = array[0];
   } while (number >= limit);
-
   return number % max;
 }
 
 async function sortear() {
   if (!sorteioAtual || !participantesSalvos.length) {
-    toast('Primeiro salve o sorteio e os participantes.');
+    toast('Abra um sorteio salvo ou salve um novo sorteio antes de sortear.');
     return;
   }
 
@@ -293,8 +350,7 @@ async function sortear() {
 
   try {
     const escolhido = participantesSalvos[randomIndex(participantesSalvos.length)];
-
-    const resultado = await apiPost({
+    await apiPost({
       acao: 'salvar_resultado',
       sorteio_id: sorteioAtual.id,
       participante_id: escolhido.id
@@ -311,7 +367,6 @@ async function sortear() {
     $('winnerMeta').textContent = last.prize + ' · ' + last.count + ' participações consideradas';
     $('copyBtn').disabled = false;
     $('againBtn').disabled = false;
-
     toast('Ganhador registrado no banco de dados!');
     await carregarHistorico();
   } catch (error) {
@@ -329,7 +384,6 @@ function novoSorteio() {
   sorteioAtual = null;
   participantesSalvos = [];
   last = null;
-
   $('prize').value = '';
   $('post').value = '';
   $('rules').value = '';
@@ -338,8 +392,8 @@ function novoSorteio() {
   $('winnerMeta').textContent = 'O ganhador será exibido aqui.';
   $('copyBtn').disabled = true;
   $('againBtn').disabled = true;
+  $('saveBtn').disabled = false;
   $('saveStatus').textContent = 'Preencha os dados e a lista de participantes. Depois, salve para registrar tudo no banco de dados.';
-
   update();
   toast('Novo sorteio iniciado.');
 }
@@ -360,6 +414,11 @@ $('drawBtn').onclick = sortear;
 $('againBtn').onclick = sortear;
 $('newBtn').onclick = novoSorteio;
 
+$('historyList').addEventListener('click', event => {
+  const button = event.target.closest('[data-open-draw]');
+  if (button) abrirSorteioSalvo(button.dataset.openDraw);
+});
+
 $('clearBtn').onclick = () => {
   if (confirm('Deseja apagar a lista de participantes que ainda não foi salva?')) {
     $('names').value = '';
@@ -373,12 +432,10 @@ $('fileBtn').onclick = () => $('fileInput').click();
 $('fileInput').onchange = async event => {
   const file = event.target.files[0];
   if (!file) return;
-
   const content = await file.text();
   $('names').value =
     ($('names').value.trim() ? $('names').value.trim() + '\n' : '') +
     content.split(/\r?\n/).map(line => line.trim()).filter(Boolean).join('\n');
-
   update();
   event.target.value = '';
   toast('Arquivo importado.');
@@ -386,10 +443,8 @@ $('fileInput').onchange = async event => {
 
 $('copyBtn').onclick = async () => {
   if (!last) return;
-
   const content =
     `SORTEIO DO DELEI\nPrêmio: ${last.prize}\nGanhador: ${last.name}\nData: ${last.when}\nParticipações: ${last.count}`;
-
   try {
     await navigator.clipboard.writeText(content);
     toast('Resultado copiado!');
@@ -401,17 +456,15 @@ $('copyBtn').onclick = async () => {
 $('exportBtn').onclick = () => {
   const csv = '\ufeffparticipante\r\n' +
     readNames().map(name => '"' + name.replace(/"/g, '""') + '"').join('\r\n');
-
   download('participantes-sorteio-do-delei.csv', csv, 'text/csv;charset=utf-8');
 };
 
 $('historyBtn').onclick = () => {
   const content = history.length
     ? history.map((item, index) =>
-        `${index + 1}. ${item.name}\nPrêmio: ${item.prize}\nData: ${item.when}\nParticipações: ${item.count}`
+        `${index + 1}. ${item.prize}\nGanhador: ${item.winner || 'Ainda não sorteado'}\nData: ${item.when}\nParticipações: ${item.count}\nStatus: ${item.status}`
       ).join('\n\n')
-    : 'Nenhum sorteio realizado.';
-
+    : 'Nenhum sorteio salvo.';
   download('historico-sorteio-do-delei.txt', content, 'text/plain;charset=utf-8');
 };
 
