@@ -70,22 +70,260 @@ footer{text-align:center;color:#667992;font-size:10px;padding-top:30px}
  <footer>SORTEIO DO DELEI · Ferramenta de gerenciamento de sorteios</footer>
 </main>
 <div class="toast" id="toast" role="status"></div>
-<script>
-const $=id=>document.getElementById(id);let names=[],history=[],last=null;
-function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2400)}
-function safe(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function readNames(){return $('names').value.split(/\r?\n/).map(v=>v.trim()).filter(Boolean)}
-function update(){names=readNames();let m=new Map();names.forEach(n=>m.set(n,(m.get(n)||0)+1));$('total').textContent=names.length;$('unique').textContent=m.size;$('lines').textContent=names.length;$('drawBtn').disabled=!names.length;$('preview').innerHTML=m.size?[...m].slice(0,120).map(([n,c])=>`<div class="person"><span>${safe(n)}</span><small>${c} ${c===1?'entrada':'entradas'}</small></div>`).join('')+(m.size>120?`<div class="empty">Mais ${m.size-120} nomes na lista.</div>`:''):'<div class="empty">Adicione participantes para visualizar a lista.</div>'}
-function randomIndex(max){const a=new Uint32Array(1),range=4294967296,limit=range-range%max;let n;do{crypto.getRandomValues(a);n=a[0]}while(n>=limit);return n%max}
-function draw(){update();if(!names.length)return;last={name:names[randomIndex(names.length)],prize:$('prize').value.trim()||'Prêmio não informado',when:new Date().toLocaleString('pt-BR'),count:names.length,post:$('post').value.trim()};$('winner').textContent=last.name;$('winnerMeta').textContent=last.prize+' · '+last.count+' participações consideradas';$('copyBtn').disabled=false;$('againBtn').disabled=false;history.unshift(last);renderHistory();toast('Sorteio realizado!')}
-function renderHistory(){$('historyList').innerHTML=history.length?history.map((h,i)=>`<div class="historyrow"><strong>${i+1}. ${safe(h.name)}</strong> — ${safe(h.prize)}<small>${h.when} · ${h.count} participações</small></div>`).join(''):'<div class="empty">Nenhum sorteio realizado nesta sessão.</div>'}
-function download(name,body,type){let u=URL.createObjectURL(new Blob([body],{type})),a=document.createElement('a');a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
-$('names').addEventListener('input',update);$('refreshBtn').onclick=update;$('drawBtn').onclick=draw;$('againBtn').onclick=draw;
-$('clearBtn').onclick=()=>{if(confirm('Deseja apagar a lista de participantes?')){$('names').value='';update();toast('Lista limpa.')}};
-$('fileBtn').onclick=()=>$('fileInput').click();$('fileInput').onchange=async e=>{let f=e.target.files[0];if(!f)return;let t=await f.text();$('names').value=($('names').value.trim()?$('names').value.trim()+'\n':'')+t.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).join('\n');update();e.target.value='';toast('Arquivo importado.')};
-$('copyBtn').onclick=async()=>{if(!last)return;let t=`SORTEIO DO DELEI\nPrêmio: ${last.prize}\nGanhador: ${last.name}\nData: ${last.when}\nParticipações: ${last.count}`;try{await navigator.clipboard.writeText(t);toast('Resultado copiado!')}catch{toast(t)}};
-$('exportBtn').onclick=()=>download('participantes-sorteio-do-delei.csv','\ufeffparticipante\r\n'+readNames().map(x=>'"'+x.replace(/"/g,'""')+'"').join('\r\n'),'text/csv;charset=utf-8');
-$('historyBtn').onclick=()=>download('historico-sorteio-do-delei.txt',history.length?history.map((h,i)=>`${i+1}. ${h.name}\nPrêmio: ${h.prize}\nData: ${h.when}\nParticipações: ${h.count}`).join('\n\n'):'Nenhum sorteio realizado.','text/plain;charset=utf-8');
-$('date').value=new Date().toISOString().slice(0,10);update();
-</script>
+
+const $ = id => document.getElementById(id);
+
+let names = [];
+let history = [];
+let last = null;
+
+function toast(msg) {
+  $('toast').textContent = msg;
+  $('toast').classList.add('show');
+  setTimeout(() => $('toast').classList.remove('show'), 2400);
+}
+
+function safe(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;',
+    '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+function readNames() {
+  return $('names').value.split(/\r?\n/)
+    .map(v => v.trim()).filter(Boolean);
+}
+
+function update() {
+  names = readNames();
+  const m = new Map();
+
+  names.forEach(n => m.set(n, (m.get(n) || 0) + 1));
+
+  $('total').textContent = names.length;
+  $('unique').textContent = m.size;
+  $('lines').textContent = names.length;
+  $('drawBtn').disabled = !names.length;
+
+  $('preview').innerHTML = m.size
+    ? [...m].slice(0, 120).map(([n, c]) =>
+        `<div class="person"><span>${safe(n)}</span><small>${c} ${c === 1 ? 'entrada' : 'entradas'}</small></div>`
+      ).join('') +
+      (m.size > 120 ? `<div class="empty">Mais ${m.size - 120} nomes na lista.</div>` : '')
+    : '<div class="empty">Adicione participantes para visualizar a lista.</div>';
+}
+
+function randomIndex(max) {
+  const a = new Uint32Array(1);
+  const range = 4294967296;
+  const limit = range - range % max;
+  let n;
+
+  do {
+    crypto.getRandomValues(a);
+    n = a[0];
+  } while (n >= limit);
+
+  return n % max;
+}
+
+async function api(acao, dados = {}) {
+  const resposta = await fetch('/api/sorteios', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ acao, ...dados })
+  });
+
+  const resultado = await resposta.json();
+
+  if (!resposta.ok || !resultado.sucesso) {
+    throw new Error(resultado.mensagem || 'Erro ao acessar o banco de dados.');
+  }
+
+  return resultado;
+}
+
+async function draw() {
+  update();
+
+  if (!names.length) return;
+
+  $('drawBtn').disabled = true;
+  toast('Salvando sorteio no banco de dados...');
+
+  try {
+    const premio = $('prize').value.trim() || 'Prêmio não informado';
+
+    const criado = await api('criar_sorteio', {
+      premio,
+      publicacao_url: $('post').value.trim() || null,
+      regras: $('rules').value.trim() || null,
+      data_sorteio: $('date').value
+        ? new Date($('date').value + 'T12:00:00').toISOString()
+        : null
+    });
+
+    const sorteioId = criado.sorteio.id;
+
+    const salvo = await api('salvar_participantes', {
+      sorteio_id: sorteioId,
+      participantes: names.map(nome => ({
+        instagram_username: nome.replace(/^@/, '')
+      }))
+    });
+
+    const participantes = salvo.participantes;
+
+    if (!participantes || !participantes.length) {
+      throw new Error('Nenhum participante foi salvo.');
+    }
+
+    const ganhador = participantes[randomIndex(participantes.length)];
+
+    await api('salvar_resultado', {
+      sorteio_id: sorteioId,
+      participante_id: ganhador.id
+    });
+
+    last = {
+      name: '@' + ganhador.instagram_username,
+      prize: premio,
+      when: new Date().toLocaleString('pt-BR'),
+      count: participantes.length,
+      post: $('post').value.trim()
+    };
+
+    $('winner').textContent = last.name;
+    $('winnerMeta').textContent =
+      last.prize + ' · ' + last.count + ' participações consideradas';
+
+    $('copyBtn').disabled = false;
+    $('againBtn').disabled = false;
+
+    history.unshift(last);
+    renderHistory();
+    toast('Sorteio salvo com sucesso!');
+
+  } catch (erro) {
+    console.error(erro);
+    toast(erro.message || 'Não foi possível concluir o sorteio.');
+  } finally {
+    $('drawBtn').disabled = !readNames().length;
+  }
+}
+
+function renderHistory() {
+  $('historyList').innerHTML = history.length
+    ? history.map((h, i) =>
+        `<div class="historyrow">
+          <strong>${i + 1}. ${safe(h.name)}</strong> — ${safe(h.prize)}
+          <small>${safe(h.when)} · ${h.count} participações</small>
+        </div>`
+      ).join('')
+    : '<div class="empty">Nenhum sorteio realizado nesta sessão.</div>';
+}
+
+async function loadSaved() {
+  try {
+    const resposta = await fetch('/api/sorteios');
+    const dados = await resposta.json();
+
+    if (!resposta.ok || !dados.sucesso) {
+      throw new Error('Não foi possível consultar os sorteios salvos.');
+    }
+
+    if (dados.sorteios.length) {
+      $('historyList').innerHTML = dados.sorteios.map((s, i) =>
+        `<div class="historyrow">
+          <strong>${i + 1}. ${safe(s.premio)}</strong>
+          <small>${safe(s.status)} · ${new Date(s.created_at).toLocaleString('pt-BR')}</small>
+        </div>`
+      ).join('');
+    }
+  } catch (erro) {
+    console.error(erro);
+    toast('Não foi possível carregar o histórico salvo.');
+  }
+}
+
+function download(name, body, type) {
+  const u = URL.createObjectURL(new Blob([body], { type }));
+  const a = document.createElement('a');
+  a.href = u;
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(u);
+}
+
+$('names').addEventListener('input', update);
+$('refreshBtn').onclick = update;
+$('drawBtn').onclick = draw;
+$('againBtn').onclick = draw;
+
+$('clearBtn').onclick = () => {
+  if (confirm('Deseja apagar a lista de participantes?')) {
+    $('names').value = '';
+    update();
+    toast('Lista limpa.');
+  }
+};
+
+$('fileBtn').onclick = () => $('fileInput').click();
+
+$('fileInput').onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+
+  const t = await f.text();
+  $('names').value =
+    ($('names').value.trim() ? $('names').value.trim() + '\n' : '') +
+    t.split(/\r?\n/).map(x => x.trim()).filter(Boolean).join('\n');
+
+  update();
+  e.target.value = '';
+  toast('Arquivo importado.');
+};
+
+$('copyBtn').onclick = async () => {
+  if (!last) return;
+
+  const t = `SORTEIO DO DELEI
+Prêmio: ${last.prize}
+Ganhador: ${last.name}
+Data: ${last.when}
+Participações: ${last.count}`;
+
+  try {
+    await navigator.clipboard.writeText(t);
+    toast('Resultado copiado!');
+  } catch {
+    toast(t);
+  }
+};
+
+$('exportBtn').onclick = () =>
+  download(
+    'participantes-sorteio-do-delei.csv',
+    '\ufeffparticipante\r\n' +
+      readNames().map(x => '"' + x.replace(/"/g, '""') + '"').join('\r\n'),
+    'text/csv;charset=utf-8'
+  );
+
+$('historyBtn').onclick = () =>
+  download(
+    'historico-sorteio-do-delei.txt',
+    history.length
+      ? history.map((h, i) =>
+          `${i + 1}. ${h.name}\nPrêmio: ${h.prize}\nData: ${h.when}\nParticipações: ${h.count}`
+        ).join('\n\n')
+      : 'Nenhum sorteio realizado nesta sessão.',
+    'text/plain;charset=utf-8'
+  );
+
+$('date').value = new Date().toISOString().slice(0, 10);
+
+update();
+loadSaved();
+
 </body></html>
