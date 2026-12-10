@@ -1,0 +1,11 @@
+{
+  "name": "Sorteio do Delei",
+  "short_name": "Sorteio Delei",
+  "description": "Aplicativo para gerenciamento de sorteios.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b1424",
+  "theme_color": "#0b1424",
+  "orientation": "portrait"
+}
