@@ -1,12 +1,64 @@
+import crypto from "crypto";
 
 export default async function handler(req, res) {
   const supabaseUrl = process.env.SUPABASE_URL;
   const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const adminPassword = process.env.DELEI_ADMIN_PASSWORD;
+  const sessionSecret = process.env.DELEI_SESSION_SECRET;
 
-  if (!supabaseUrl || !supabaseKey) {
+  const cookieName = "delei_admin";
+  const sessionDuration = 8 * 60 * 60;
+
+  function criarAssinatura(timestamp) {
+    return crypto
+      .createHmac("sha256", sessionSecret)
+      .update(timestamp)
+      .digest("hex");
+  }
+
+  function compararSeguro(a, b) {
+    const bufferA = Buffer.from(String(a));
+    const bufferB = Buffer.from(String(b));
+
+    return bufferA.length === bufferB.length &&
+      crypto.timingSafeEqual(bufferA, bufferB);
+  }
+
+  function usuarioAutenticado() {
+    const cookies = req.headers.cookie || "";
+    const encontrado = cookies
+      .split(";")
+      .map(item => item.trim())
+      .find(item => item.startsWith(cookieName + "="));
+
+    if (!encontrado) return false;
+
+    const token = encontrado.substring(cookieName.length + 1);
+    const partes = token.split(".");
+
+    if (partes.length !== 2) return false;
+
+    const [timestamp, assinatura] = partes;
+    const instante = Number(timestamp);
+
+    if (!Number.isFinite(instante)) return false;
+
+    const agora = Math.floor(Date.now() / 1000);
+
+    if (agora - instante > sessionDuration || instante > agora + 60) {
+      return false;
+    }
+
+    return compararSeguro(
+      assinatura,
+      criarAssinatura(timestamp)
+    );
+  }
+
+  if (!supabaseUrl || !supabaseKey || !adminPassword || !sessionSecret) {
     return res.status(500).json({
       sucesso: false,
-      mensagem: "Configuração do banco incompleta."
+      mensagem: "Configuração do sistema incompleta."
     });
   }
 
@@ -15,6 +67,54 @@ export default async function handler(req, res) {
     return res.status(405).json({
       sucesso: false,
       mensagem: "Método não permitido."
+    });
+  }
+
+  const corpo = req.body || {};
+  const acao = corpo.acao;
+
+  // ENTRAR NO SISTEMA
+  if (req.method === "POST" && acao === "login") {
+    if (!compararSeguro(corpo.senha || "", adminPassword)) {
+      return res.status(401).json({
+        sucesso: false,
+        mensagem: "Senha incorreta."
+      });
+    }
+
+    const timestamp = String(Math.floor(Date.now() / 1000));
+    const assinatura = criarAssinatura(timestamp);
+    const token = `${timestamp}.${assinatura}`;
+
+    res.setHeader(
+      "Set-Cookie",
+      `${cookieName}=${token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=${sessionDuration}`
+    );
+
+    return res.status(200).json({
+      sucesso: true,
+      mensagem: "Acesso autorizado."
+    });
+  }
+
+  // SAIR DO SISTEMA
+  if (req.method === "POST" && acao === "logout") {
+    res.setHeader(
+      "Set-Cookie",
+      `${cookieName}=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0`
+    );
+
+    return res.status(200).json({
+      sucesso: true,
+      mensagem: "Sessão encerrada."
+    });
+  }
+
+  // BLOQUEAR QUEM NÃO ESTIVER AUTENTICADO
+  if (!usuarioAutenticado()) {
+    return res.status(401).json({
+      sucesso: false,
+      mensagem: "Acesso não autorizado. Faça login."
     });
   }
 
@@ -71,18 +171,9 @@ export default async function handler(req, res) {
         : "";
 
       const [sorteios, participantes, resultados] = await Promise.all([
-        consultarTabela(
-          "sorteios",
-          "select=*&order=created_at.desc"
-        ),
-        consultarTabela(
-          "participantes",
-          `${filtro}select=*&order=created_at.asc`
-        ),
-        consultarTabela(
-          "resultados",
-          `${filtro}select=*&order=created_at.desc`
-        )
+        consultarTabela("sorteios", "select=*&order=created_at.desc"),
+        consultarTabela("participantes", `${filtro}select=*&order=created_at.asc`),
+        consultarTabela("resultados", `${filtro}select=*&order=created_at.desc`)
       ]);
 
       return res.status(200).json({
@@ -92,9 +183,6 @@ export default async function handler(req, res) {
         resultados
       });
     }
-
-    const corpo = req.body || {};
-    const acao = corpo.acao;
 
     // CRIAR SORTEIO
     if (acao === "criar_sorteio") {
@@ -211,7 +299,7 @@ export default async function handler(req, res) {
       });
     }
 
-    // ATUALIZAR STATUS DO SORTEIO
+    // ATUALIZAR STATUS
     if (acao === "atualizar_status") {
       const { sorteio_id, status } = corpo;
       const permitidos = [
