@@ -138,6 +138,10 @@ function readNames() {
   return $('names').value.split(/\r?\n/).map(v => v.trim()).filter(Boolean);
 }
 
+function redirecionarLogin() {
+  window.location.replace('/admin.html');
+}
+
 function update() {
   names = readNames();
   const counts = new Map();
@@ -163,9 +167,15 @@ function update() {
 async function apiPost(body) {
   const response = await fetch('/api/sorteios', {
     method: 'POST',
+    credentials: 'same-origin',
     headers: {'Content-Type':'application/json'},
     body: JSON.stringify(body)
   });
+
+  if (response.status === 401) {
+    redirecionarLogin();
+    throw new Error('Sua sessão expirou. Faça login novamente.');
+  }
 
   const data = await response.json().catch(() => ({}));
   if (!response.ok || !data.sucesso) {
@@ -177,8 +187,18 @@ async function apiPost(body) {
 async function carregarHistorico() {
   try {
     $('historyList').innerHTML = '<div class="empty">Carregando histórico...</div>';
-    const response = await fetch('/api/sorteios', { cache: 'no-store' });
-    const data = await response.json();
+    const response = await fetch('/api/sorteios', {
+      method: 'GET',
+      credentials: 'same-origin',
+      cache: 'no-store'
+    });
+
+    if (response.status === 401) {
+      redirecionarLogin();
+      return;
+    }
+
+    const data = await response.json().catch(() => ({}));
 
     if (!response.ok || !data.sucesso) {
       throw new Error(data.mensagem || 'Erro ao consultar o histórico.');
@@ -472,7 +492,7 @@ $('date').value = new Date().toISOString().slice(0, 10);
 update();
 carregarHistorico();
 </script>
- <script>
+<script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/service-worker.js')
