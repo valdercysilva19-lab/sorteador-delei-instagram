@@ -472,5 +472,14 @@ $('date').value = new Date().toISOString().slice(0, 10);
 update();
 carregarHistorico();
 </script>
+ <script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/service-worker.js')
+      .then(() => console.log('Aplicativo pronto para instalação!'))
+      .catch(error => console.error('Erro:', error));
+  });
+}
+</script>
 </body>
 </html>
